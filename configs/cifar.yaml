@@ -1,0 +1,61 @@
+seed: 42
+output_dir: runs/cifar10
+
+data:
+  name: cifar10
+  root: data/cifar-10
+  image_size: 32
+  batch_size: 256
+  val_batch_size: 512
+  num_workers: 0          # Windows-safe and fully deterministic
+  augment: true           # deterministic per-(seed, epoch, sample) crop + flip
+  drop_last: true
+
+model:
+  name: simple_cnn
+  num_classes: 10
+  width: 32
+  dropout: 0.0
+
+optimizer:
+  name: sgd
+  lr: 0.05
+  momentum: 0.9
+  weight_decay: 0.0005
+
+scheduler:
+  name: cosine
+  warmup_epochs: 1
+  warmup_start_factor: 0.01
+  min_lr_factor: 0.0
+
+train:
+  epochs: 5
+  amp: true               # CUDA: fp16 autocast + GradScaler; CPU: fp32 fallback
+  grad_clip: 1.0
+  log_every_steps: 25
+  limit_train_batches: null
+  deterministic: true
+  threads: 4
+  device: auto
+
+ema:
+  enabled: true
+  decay: 0.995
+
+# Heuristic only: batch * resolution^2 * model_coeff bytes.
+# model_coeff is bytes per sample per pixel in fp32 training.
+memory:
+  model_coeff: 6000.0
+  amp_factor: 0.6
+
+checkpoint:
+  dir: null               # defaults to <output_dir>/checkpoints
+  save_every_steps: 25    # also saves at every epoch boundary
+
+swanlab:
+  enabled: true
+  mode: online           # use "online" after `swanlab login` for cloud recording
+  project: DetSeg
+  name: cifar10-simple-cnn
+  log_dir: null           # defaults to <output_dir>/swanlab

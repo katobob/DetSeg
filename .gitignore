@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.tmp_*/
+runs/
+data/cifar-10/
+data/cifar10_images/
+data/cifar10_preview/
